@@ -6,16 +6,55 @@ st.set_page_config(page_title="Social Media Analytics", layout="wide")
 
 st.title("📊 Social Media Analytics Dashboard")
 
-# DATA
-data = {
-    "Platform": ["Instagram", "YouTube", "LinkedIn", "Twitter", "Facebook"],
-    "Followers": [12000, 25000, 5000, 8000, 15000],
-    "Likes": [4500, 8200, 1800, 2600, 5000],
-    "Comments": [320, 540, 120, 210, 400],
-    "Shares": [150, 300, 60, 90, 180]
-}
+TEXT_COLUMNS = ("text", "tweet_text", "full_text", "caption", "content", "post")
+PLATFORM_COLUMNS = ("platform", "source")
+FOLLOWER_COLUMNS = ("followers", "follower_count")
+LIKE_COLUMNS = ("likes", "like_count", "favorite_count")
+COMMENT_COLUMNS = ("comments", "comment_count", "reply_count", "replies")
+SHARE_COLUMNS = ("shares", "retweet_count", "quote_count", "reposts")
 
-df = pd.DataFrame(data)
+
+def first_available_column(dataframe, candidates):
+    columns = {str(column).strip().lower(): column for column in dataframe.columns}
+    for candidate in candidates:
+        if candidate in columns:
+            return columns[candidate]
+    return None
+
+
+def numeric_column(dataframe, candidates):
+    column = first_available_column(dataframe, candidates)
+    if column is None:
+        return pd.Series([0] * len(dataframe), index=dataframe.index)
+    return pd.to_numeric(dataframe[column], errors="coerce").fillna(0)
+
+
+def normalize_social_data(dataframe):
+    dataframe = dataframe.copy()
+    text_column = first_available_column(dataframe, TEXT_COLUMNS)
+    platform_column = first_available_column(dataframe, PLATFORM_COLUMNS)
+
+    normalized = pd.DataFrame(index=dataframe.index)
+    normalized["Platform"] = dataframe[platform_column] if platform_column else "Xquik"
+    normalized["Followers"] = numeric_column(dataframe, FOLLOWER_COLUMNS)
+    normalized["Likes"] = numeric_column(dataframe, LIKE_COLUMNS)
+    normalized["Comments"] = numeric_column(dataframe, COMMENT_COLUMNS)
+    normalized["Shares"] = numeric_column(dataframe, SHARE_COLUMNS)
+    if text_column:
+        normalized["Text"] = dataframe[text_column].astype(str)
+    return normalized
+
+
+uploaded_file = st.sidebar.file_uploader(
+    "Upload Xquik or social export CSV",
+    type=["csv"],
+    help="Supports platform, text, tweet_text, followers, likes, like_count, comments, reply_count, shares, retweet_count, and quote_count columns.",
+)
+
+if uploaded_file is not None:
+    df = normalize_social_data(pd.read_csv(uploaded_file))
+else:
+    df = normalize_social_data(pd.read_csv("social_media_data.csv"))
 
 st.success("Data Loaded Successfully ✅")
 
@@ -46,7 +85,7 @@ fig2 = px.pie(filtered, names="Platform", values="Likes")
 st.plotly_chart(fig2, use_container_width=True)
 
 # TOP PLATFORM
-top = df.loc[df["Followers"].idxmax()]
+top = filtered.loc[filtered["Followers"].idxmax()]
 st.subheader("🏆 Top Performing Platform")
 st.info(f"{top['Platform']} - {top['Followers']} Followers")
 
