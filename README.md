@@ -7,7 +7,7 @@ A Social Media Analytics Dashboard built using Python, Streamlit, Pandas, and Pl
 - KPI totals for followers, likes, comments, and shares
 - Platform filters and Plotly charts
 - Bundled sample CSV support
-- Xquik or social export CSV upload from the sidebar
+- [Xquik X Twitter Scraper](https://github.com/Xquik-dev/x-twitter-scraper) or social export CSV upload from the sidebar
 
 ## Run
 
@@ -22,3 +22,9 @@ The dashboard loads `social_media_data.csv` by default. You can also upload a
 CSV with columns such as `platform`, `text`, `tweet_text`, `followers`, `likes`,
 `like_count`, `comments`, `reply_count`, `shares`, `retweet_count`, or
 `quote_count`.
+
+Export Xquik results to CSV, upload the file from the sidebar, and use the
+platform filter to compare engagement metrics. Empty filter selections display
+an instruction instead of failing the dashboard.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
